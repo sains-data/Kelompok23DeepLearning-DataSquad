@@ -1,15 +1,13 @@
 {
-  "model": "IsolationForest",
-  "seed": 2026,
   "metrik": {
-    "val_auroc": 0.6575346553859468,
-    "val_f1": 0.6610169491525424,
-    "test_auroc": 0.7518886446886448,
-    "test_f1": 0.6288105200239091,
-    "test_accuracy": 0.46968403074295473
+    "val_acc": 0.571429,
+    "val_macro_f1": 0.570346
   },
-  "threshold": -0.05106510302797429,
-  "n_train": 1754,
+  "seed": 2026,
+  "data_hash": "f232927dd68ea75affe1962704e487fd",
+  "perangkat": "cpu laptop",
+  "model": "baseline",
   "n_val": 518,
-  "n_test": 1171
+  "n_test": 0,
+  "durasi_detik": 0.3
 }

@@ -1,0 +1,14 @@
+{
+  "jalur": "non-dl",
+  "model": "IsolationForest",
+  "seed": 3,
+  "n_estimators": 300,
+  "n_fitur": 23,
+  "n_latih_normal": 899,
+  "ambang": 0.047978,
+  "ambang_dari": "persentil 95 skor normal latih",
+  "f1_anomali": 0.4579,
+  "alarm_palsu_val": 42,
+  "n_normal_val": 267,
+  "durasi_detik": 1.52
+}
