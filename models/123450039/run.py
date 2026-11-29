@@ -125,29 +125,14 @@ def skor_rekonstruksi(model, Z: np.ndarray, c_sinyal: int) -> np.ndarray:
 
 # ---- data simulasi (uji kerangka tanpa data meja) ---------------------------------------
 def jendela_simulasi(seed: int = 0) -> dict[str, np.ndarray]:
-    """Jendela sintetis berformat SAMA dengan data.jendela(): X [N, 2, 400] + metadata.
+    """Jendela sintetis berformat SAMA dengan data.jendela() (lihat src/protokol/simulasi.py).
 
-    Meniru rencana t23: 8 kombinasi (kipas 0/160, lampu 0/255, pompa 0/255) x 20 ulangan,
-    25 jendela per kondisi. Angkanya BUKAN pengukuran: tegangan rel turun bila kipas/lampu/pompa
-    menyala, arus kipas naik bila kipas menyala, ditambah riak dan derau. Dipakai hanya untuk
-    memastikan kerangka run.py berjalan dan bentuk masukan/keluaran model sesuai.
+    Angkanya BUKAN pengukuran; dipakai hanya untuk memastikan kerangka run.py berjalan dan bentuk
+    masukan/keluaran model sesuai. Sejak integrasi Sprint 1 pembangkitnya dipindah ke protokol tim
+    agar semua jalur (dan run_all.py --simulasi) memakai data simulasi yang sama.
     """
-    rng = np.random.default_rng(seed)
-    t = np.arange(data.PANJANG) / data.FREKUENSI
-    X, meta, no = [], [], 0
-    for ul in range(1, 21):
-        for kp in (0, 160):
-            for lp in (0, 255):
-                for pp in (0, 255):
-                    no += 1
-                    for _ in range(25):
-                        bus = 5060 - 1.3 * kp - 0.7 * lp - 0.6 * pp + rng.normal(0, 8, data.PANJANG)
-                        arus = (kp > 0) * (150 - 0.06 * pp + 30 * np.sin(2 * np.pi * 25 * t)) + rng.normal(0, 3, data.PANJANG)
-                        X.append(np.stack([bus, arus]))
-                        meta.append((no, ul, kp, lp, pp))
-    m = np.array(meta, dtype=np.int64)
-    return {"X": np.asarray(X, dtype=np.float32), "y": (m[:, 4] > 0).astype(np.int64), "no": m[:, 0],
-            "ulangan": m[:, 1], "kipas": m[:, 2], "lampu_perintah": 255 - m[:, 3], "lampu_fisik": m[:, 3]}
+    from src.protokol import simulasi
+    return simulasi.jendela(seed)
 
 
 def bagian_dari(j: dict, nama: str) -> np.ndarray:
@@ -244,6 +229,7 @@ def latih_dan_prediksi(a) -> tuple[np.ndarray, np.ndarray | None, dict]:
         "n_parameter": int(sum(p.numel() for p in model.parameters())),
         "latensi_ms": round(latensi_ms, 3),
         "loss_latih_akhir": round(riwayat[-1], 5),
+        "_skor_val": skor_val.astype(np.float32),
     }
 
     # ukuran ONNX (KB), bila paket onnx tersedia
@@ -294,6 +280,7 @@ def main() -> None:
         # penilai resmi memakai label data meja, jadi hasil simulasi disimpan terpisah
         sim = AKAR / "results" / NIM / "simulasi"
         sim.mkdir(parents=True, exist_ok=True)
+        tambahan.pop("_skor_val")
         (sim / f"seed{a.seed}.json").write_text(json.dumps({"seed": a.seed, "durasi_detik": round(durasi, 1), **tambahan},
                                                            indent=2) + "\n", encoding="utf-8")
         print(f"[simulasi seed {a.seed}] selesai {durasi:.0f} s | AUROC kondisi {tambahan['auroc_kondisi']} | "
@@ -304,6 +291,7 @@ def main() -> None:
     sub = out / nama / f"seed{a.seed}"
     sub.mkdir(parents=True, exist_ok=True)
     np.save(out / "pred_val.npy", pred_val)
+    np.save(out / "skor_val.npy", tambahan.pop("_skor_val"))    # skor anomali per jendela (AUROC di run_all.py)
     (sub / "tambahan.json").write_text(json.dumps({"seed": a.seed, **tambahan}, indent=2) + "\n", encoding="utf-8")
 
     perintah = [sys.executable, "-m", "src.common.evaluate", "--nim", NIM, "--model", JALUR, "--seed", str(a.seed),

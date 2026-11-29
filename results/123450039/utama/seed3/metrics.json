@@ -1,13 +1,13 @@
 {
   "metrik": {
-    "val_acc": 0.627413,
-    "val_macro_f1": 0.584195
+    "val_acc": 0.617761,
+    "val_macro_f1": 0.576322
   },
   "seed": 3,
   "data_hash": "f232927dd68ea75affe1962704e487fd",
-  "perangkat": "cpu laptop",
+  "perangkat": "cpu linux 2 inti (reproduksi run_all, klon bersih)",
   "model": "ae",
   "n_val": 518,
   "n_test": 0,
-  "durasi_detik": 20.5
+  "durasi_detik": 12.1
 }

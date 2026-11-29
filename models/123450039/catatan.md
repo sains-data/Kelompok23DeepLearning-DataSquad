@@ -59,3 +59,18 @@ Pembacaan:
 Seed 1 / 2 / 3: AUROC kondisi 0,708 / 0,783 / 0,733; F1 anomali 0,446 / 0,638 / 0,450.
 Ambang berbeda cukup jauh antar-seed (0,58 / 0,13 / 0,58), tanda skor belum stabil; dibahas di Sprint 2.
 Perintah reproduksi: `for s in 1 2 3; do python models/123450039/run.py --seed $s; done`.
+
+## Reproduksi lewat `run_all.py` dari klon bersih (29 Nov, integrasi Sprint 1)
+`python run_all.py --seeds 1 2 3` dijalankan di CPU Linux 2 inti (bukan laptop), sehingga `results/123450039/utama/seed*/`
+dan `results/123450039/metrics.json` kini berisi run itu (tercatat di kolom `perangkat`). Angka tabel di atas adalah run
+laptop (Mac) 28 Nov; folder ablation dan `ringkasan.md` masih dari run laptop.
+
+| Run | seed 1 / 2 / 3 AUROC kondisi | rata-rata ± sb | F1 anomali | kipas menyala + lampu mati |
+|---|---|---|---|---|
+| laptop, 28 Nov | 0,708 / 0,783 / 0,733 | 0,742 ± 0,038 | 0,512 ± 0,110 | 0,222 ± 0,096 |
+| run_all Linux, 29 Nov | 0,642 / 0,733 / 0,792 | 0,722 ± 0,076 | 0,475 ± 0,056 | 0,167 ± 0,000 |
+
+Seed sama, platform berbeda (urutan operasi floating point CPU/BLAS), jadi bobot akhir sedikit berbeda. Dua run di
+Linux memberi angka identik, jadi tiap platform deterministik. Selisih rata-rata 0,02 jauh di dalam sebaran antar-seed
+(sb 0,04–0,08); seed 1 di Linux gagal di keadaan kipas & lampu mati (0,11), sisanya sama polanya. Pelajaran untuk Sprint 2:
+laporkan perangkat bersama angka, dan pakai lebih dari 3 seed bila sebarannya sebesar ini.

@@ -1,0 +1,5 @@
+{
+  "seed": 2,
+  "auroc_jendela": 0.9375,
+  "n_parameter": 40162
+}

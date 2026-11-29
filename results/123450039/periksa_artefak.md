@@ -14,9 +14,9 @@
 | results/123450039/ablation-bus-tanpa-konteks/seed1/metrics.json | 1 | OK | cocok | 0.426641 | 0.299053 |
 | results/123450039/ablation-bus-tanpa-konteks/seed2/metrics.json | 2 | OK | cocok | 0.434363 | 0.302826 |
 | results/123450039/ablation-bus-tanpa-konteks/seed3/metrics.json | 3 | OK | cocok | 0.428571 | 0.3 |
-| results/123450039/metrics.json | 3 | OK | cocok | 0.627413 | 0.584195 |
-| results/123450039/utama/seed1/metrics.json | 1 | OK | cocok | 0.621622 | 0.579469 |
-| results/123450039/utama/seed2/metrics.json | 2 | OK | cocok | 0.720077 | 0.705029 |
-| results/123450039/utama/seed3/metrics.json | 3 | OK | cocok | 0.627413 | 0.584195 |
+| results/123450039/metrics.json | 3 | OK | cocok | 0.617761 | 0.576322 |
+| results/123450039/utama/seed1/metrics.json | 1 | OK | cocok | 0.61583 | 0.574749 |
+| results/123450039/utama/seed2/metrics.json | 2 | OK | cocok | 0.664093 | 0.637622 |
+| results/123450039/utama/seed3/metrics.json | 3 | OK | cocok | 0.617761 | 0.576322 |
 
 Semua artefak lolos.
