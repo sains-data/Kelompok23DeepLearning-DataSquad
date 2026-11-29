@@ -8,3 +8,10 @@ __pycache__/
 .ipynb_checkpoints/
 .venv/
 # prediksi boleh di-commit (kecil); checkpoint model tidak
+# berkas lokal yang tidak di-commit
+.DS_Store
+**/.DS_Store
+*.onnx
+results/*/logit_val.npy
+# klon repo tim yang tidak sengaja tersalin ke dalam repo
+Kelompok23DeepLearning-DataSquad/

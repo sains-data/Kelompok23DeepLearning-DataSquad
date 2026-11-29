@@ -24,13 +24,14 @@ m = manifest.baca()
 hash_manifest = manifest.data_hash(f"split:{split.SEED_SPLIT}".encode())
 label = next(AKAR / b for b in m["berkas"] if b.endswith("label.csv"))
 sha_label = hashlib.sha256(label.read_bytes()).hexdigest()
+label_cocok = sha_label == m.get("sha256_label_csv")
 
 baris = ["# Pemeriksaan artefak jalur AE (123450039)", "",
          f"- data_hash dihitung ulang dari MANIFEST: `{hash_manifest}`",
          f"- sha256 label.csv: `{sha_label}` "
-         f"({'cocok' if sha_label == m.get('sha256_label_csv') else 'TIDAK cocok'} dengan MANIFEST)", "",
+         f"({'cocok' if label_cocok else 'TIDAK cocok'} dengan MANIFEST)", "",
          "| Berkas | seed | skema | data_hash | val_acc | val_macro_f1 |", "|---|---|---|---|---|---|"]
-gagal = 0
+gagal = 0 if label_cocok else 1   # sha256 label.csv yang tidak cocok juga dihitung gagal
 for f in sorted((AKAR / "results" / NIM).rglob("metrics.json")):
     d = json.loads(f.read_text("utf-8"))
     skema = all(isinstance(d.get(k), t) for k, t in WAJIB.items()) and \

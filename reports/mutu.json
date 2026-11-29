@@ -1,0 +1,174 @@
+{
+  "sesi": "sesi-20261113-124856",
+  "n_kondisi": 160,
+  "n_kombinasi": 8,
+  "ulangan_per_kombinasi": [
+    20
+  ],
+  "kanal_daya": {
+    "kipas": 962586
+  },
+  "log_selesai": true,
+  "berkas_tidak_cocok": [],
+  "label_cocok_MANIFEST_tim": true,
+  "laju_hz": 200.0,
+  "celah_50ms": 490,
+  "celah_terpanjang_s": 4.06,
+  "total_hilang_s": 310.0,
+  "kondisi_dikeluarkan": [
+    {
+      "no": 12,
+      "ulangan": 14,
+      "kipas": 160,
+      "lampu_perintah": 255,
+      "pompa": 255
+    },
+    {
+      "no": 32,
+      "ulangan": 2,
+      "kipas": 160,
+      "lampu_perintah": 255,
+      "pompa": 255
+    },
+    {
+      "no": 46,
+      "ulangan": 17,
+      "kipas": 160,
+      "lampu_perintah": 255,
+      "pompa": 255
+    },
+    {
+      "no": 86,
+      "ulangan": 3,
+      "kipas": 160,
+      "lampu_perintah": 0,
+      "pompa": 255
+    },
+    {
+      "no": 136,
+      "ulangan": 18,
+      "kipas": 160,
+      "lampu_perintah": 0,
+      "pompa": 255
+    },
+    {
+      "no": 153,
+      "ulangan": 14,
+      "kipas": 0,
+      "lampu_perintah": 255,
+      "pompa": 255
+    }
+  ],
+  "jendela_sah": 3443,
+  "jendela_ditolak_celah": 869,
+  "per_bagian": {
+    "latih": {
+      "ulangan": [
+        4,
+        5,
+        8,
+        9,
+        11,
+        12,
+        13,
+        16,
+        18,
+        20
+      ],
+      "jendela": 1754,
+      "normal": 899,
+      "anomali": 855,
+      "kondisi_dikeluarkan": [
+        136
+      ]
+    },
+    "val": {
+      "ulangan": [
+        3,
+        6,
+        17
+      ],
+      "jendela": 518,
+      "normal": 267,
+      "anomali": 251,
+      "kondisi_dikeluarkan": [
+        46,
+        86
+      ]
+    },
+    "uji": {
+      "ulangan": [
+        1,
+        2,
+        7,
+        10,
+        14,
+        15,
+        19
+      ],
+      "jendela": 1171,
+      "normal": 625,
+      "anomali": 546,
+      "kondisi_dikeluarkan": [
+        12,
+        32,
+        153
+      ]
+    }
+  },
+  "sinyal_per_kombinasi": {
+    "kipas 0 lampu mati pompa mati": {
+      "bus_mV": 5060,
+      "arus_kipas_mA": -0.1
+    },
+    "kipas 0 lampu mati pompa nyala": {
+      "bus_mV": 4892,
+      "arus_kipas_mA": -0.1
+    },
+    "kipas 0 lampu nyala pompa mati": {
+      "bus_mV": 4876,
+      "arus_kipas_mA": -0.1
+    },
+    "kipas 0 lampu nyala pompa nyala": {
+      "bus_mV": 4734,
+      "arus_kipas_mA": -0.1
+    },
+    "kipas 160 lampu mati pompa mati": {
+      "bus_mV": 4840,
+      "arus_kipas_mA": 157.9
+    },
+    "kipas 160 lampu mati pompa nyala": {
+      "bus_mV": 4704,
+      "arus_kipas_mA": 142.5
+    },
+    "kipas 160 lampu nyala pompa mati": {
+      "bus_mV": 4688,
+      "arus_kipas_mA": 143.0
+    },
+    "kipas 160 lampu nyala pompa nyala": {
+      "bus_mV": 4582,
+      "arus_kipas_mA": 123.6
+    }
+  },
+  "bus_turun_saat_pompa_mV": [
+    168,
+    142,
+    136,
+    106
+  ],
+  "bus_turun_saat_lampu_mV": [
+    184,
+    158,
+    152,
+    122
+  ],
+  "arus_kipas_turun_saat_pompa_mA": [
+    15.4,
+    19.4
+  ],
+  "lux_median_per_perintah_lampu": {
+    "0": 225,
+    "255": 155
+  },
+  "lampu_terbalik": true
+}

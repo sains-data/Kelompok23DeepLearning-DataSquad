@@ -1,3 +1,45 @@
+# Tim 23 DataSquad — Deteksi anomali konsumsi daya (autoencoder)
+
+Capstone Deep Learning Sains Data ITERA, pembimbing Christyan Tamaro Nadeak. Pompa yang menyala tanpa perintah harus
+terdeteksi dari sinyal listrik meja 5 V oleh autoencoder yang hanya belajar pola normal; CNN, RNN, dan Transformer
+dilatih terawasi sebagai pembanding, Isolation Forest sebagai pembanding non-DL.
+
+## Menjalankan (dari klon bersih)
+
+1. Ekstrak arsip sesi `sesi-20261113-124856` dari kartu *Data meja* ke `data/sesi-20261113-124856/`.
+2. Pasang dan jalankan:
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python -m src.protokol.mutu            # reports/mutu-data.md: bukti mutu data, kondisi dikeluarkan, dampak dua kanal
+python -m pytest -q                    # tes protokol (pemisahan tidak bocor, data_hash, mode simulasi)
+python run_all.py --simulasi --seeds 1 # kerangka semua jalur pada data simulasi -> reports/simulasi-run-all.md
+python run_all.py --seeds 1 2 3        # semua jalur pada data meja -> reports/hasil_komparasi.md, reports/kesalahan.md
+```
+
+## Peta backlog Sprint 1 → bukti di repo
+
+| Tugas | Bukti |
+|---|---|
+| #1 Rencana final disetujui | `data/sesi-20261113-124856/rencana.yaml` (salinan pengelola), kartu Kasus tim |
+| #3 Sprint Goal, Log Sprint, Demo | Log Sprint di Workbench, `DEMO.md` (naskah rekaman) |
+| #4 Pemotong jendela dan PROTOKOL.md | `src/protokol/data.py`, `src/protokol/PROTOKOL.md`, `tests/test_protokol.py` |
+| #5 Terima data, MANIFEST.json, mutu | `data/MANIFEST.json`, `src/protokol/mutu.py` → `reports/mutu-data.md`, `reports/catatan-sesi.md` |
+| #6 Repo tim siap, run_all pada simulasi | `models/<nim>/` tiap anggota, `src/protokol/simulasi.py`, `run_all.py --simulasi` → `reports/simulasi-run-all.md` |
+| #7 Merge komponen, run_all pada data meja | `run_all.py` → `reports/hasil_komparasi.md`, `reports/kesalahan.md` |
+| #8 Pembanding non-DL | `models/non-dl/` (Isolation Forest, ambang p95 normal latih) → `results/non-dl/metrics.json` |
+| #9 Gladi rencana | mode simulasi meja, log slot di Workbench |
+| #10 Rekaman Demo Sprint 1 | `DEMO.md` |
+| #11/#12 CNN | `models/123450017/`, `results/123450017/metrics.json` |
+| #13/#14 RNN | `models/123450025/`, `results/123450025/metrics.json` |
+| #15/#16 Transformer | `models/123450105/`, `results/123450105/metrics.json` |
+| #17/#18 AE | `models/123450039/` (`--simulasi`, `periksa_artefak.py`), `results/123450039/metrics.json` |
+
+Perbandingan keputusan tim dengan kunci Sprint 1 dosen: `reports/banding-kunci-sprint1.md`.
+
+---
+
 # Capstone Deep Learning — starter tim
 
 Template repositori tim untuk **Capstone Deep Learning: Satu Kasus, Lima Keluarga Model**
