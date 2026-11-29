@@ -2,7 +2,7 @@
 
     python run_all.py [--seeds 1 2 3] [--final] [--hanya <folder> ...]
     python run_all.py --simulasi            # uji kerangka semua jalur pada data simulasi (hasil asli tidak disentuh)
-    python run_all.py --rakit-saja          # hanya merakit tabel dari results/ yang sudah ada
+    python run_all.py --rakit-saja          # hanya merakit tabel dari results/ yang ada (seed terakhir saja)
 
 Menjalankan baseline starter dan ``models/<folder>/run.py`` setiap anggota untuk tiap seed, lalu merakit
 ``reports/hasil_komparasi.md`` (tabel komparasi) dan ``reports/kesalahan.md`` (AUROC per keadaan kipas x lampu).
