@@ -20,3 +20,13 @@ Diusulkan lewat pull request (menggantikan protokol data simulasi); perlu review
 | Anggaran komputasi per run | ≤ 20 menit CPU laptop |
 | Evaluasi data uji | Sekali, oleh Penjaga Data, pada sprint terakhir (`--final`) |
 | `data_hash` | `f232927dd68ea75affe1962704e487fd` |
+
+## Tambahan integrasi Sprint 1 (29 Nov, tidak mengubah data, split, atau `data_hash`)
+
+| Butir | Isi |
+|---|---|
+| Bukti mutu data | `python -m src.protokol.mutu` → `reports/mutu-data.md` (kelengkapan, celah, kondisi dikeluarkan, dampak dua kanal) |
+| Mode simulasi | `T23_SIMULASI=1` membuat `data.jendela()` mengembalikan jendela sintetis `src/protokol/simulasi.py` berformat sama; dipakai `python run_all.py --simulasi` di salinan sementara repo, jadi `results/` asli tidak tertimpa |
+| AUROC yang dibandingkan | Dihitung seragam oleh `run_all.py` dari skor anomali per jendela validasi tiap jalur (`skor_val.npy` / `prob_val.npy` / kolom kelas 1 `pred_val.npy`) |
+| Ambang pembanding non-DL | Persentil 95 skor normal latih, sama dengan AE (tanpa label validasi) |
+| Tes | `python -m pytest -q`: ulangan tidak bocor, bentuk data, kondisi dikeluarkan, `data_hash`, mode simulasi |

@@ -19,6 +19,8 @@ Pemisahan: per ULANGAN (1-20) memakai ``src.common.split.indeks`` seed 2026:
 """
 from __future__ import annotations
 
+import os
+
 import numpy as np
 import pandas as pd
 
@@ -111,7 +113,14 @@ def _potong() -> dict[str, np.ndarray]:
 
 
 def jendela() -> dict[str, np.ndarray]:
-    """Semua jendela beserta metadatanya; disimpan sementara di data/ (tidak di-commit)."""
+    """Semua jendela beserta metadatanya; disimpan sementara di data/ (tidak di-commit).
+
+    Bila ``T23_SIMULASI=1`` (dipasang ``run_all.py --simulasi``), yang dikembalikan adalah jendela
+    sintetis ``src.protokol.simulasi`` dengan format sama; data meja tidak dibaca.
+    """
+    if os.environ.get("T23_SIMULASI") == "1":
+        from src.protokol import simulasi
+        return simulasi.jendela(per_kondisi=int(os.environ.get("T23_SIMULASI_PER_KONDISI", "6")))
     kunci = manifest.data_hash() + VERSI_POTONG
     if CACHE.exists():
         c = np.load(CACHE, allow_pickle=False)
