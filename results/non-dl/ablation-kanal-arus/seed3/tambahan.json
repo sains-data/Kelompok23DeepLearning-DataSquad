@@ -1,0 +1,27 @@
+{
+  "jalur": "non-dl",
+  "model": "IsolationForest",
+  "seed": 3,
+  "nama": "ablation-kanal-arus",
+  "konfigurasi": {
+    "kanal": "arus",
+    "per_keadaan": true,
+    "n_estimators": 300
+  },
+  "n_fitur": 11,
+  "n_latih_normal": 899,
+  "ambang": 1.915563,
+  "ambang_dari": "persentil 95 skor normal latih",
+  "auroc_kondisi": 0.5167,
+  "auroc_jendela": 0.6123,
+  "f1_anomali": 0.534,
+  "alarm_palsu_val": 51,
+  "n_normal_val": 267,
+  "auroc_kondisi_per_keadaan": {
+    "kipas0_lampu0": 0.0,
+    "kipas0_lampu255": 0.4444,
+    "kipas160_lampu0": 1.0,
+    "kipas160_lampu255": 1.0
+  },
+  "durasi_detik": 1.68
+}

@@ -46,7 +46,8 @@ Validasi (ulangan 3, 6, 17; 48 kondisi), rata-rata ± simpangan 3 seed.
 |---|---|---|---|---|---|
 | **AE (Feby)**, konfigurasi akhir Sprint 2 | tidak | **0,992 ± 0,000** | 0,994 ± 0,004 | 0,957 ± 0,013 | `results/123450039/ringkasan.md` |
 | AE, konfigurasi Sprint 1 | tidak | 0,722 ± 0,076 | 0,751 ± 0,071 | 0,475 ± 0,056 | `reports/hasil_komparasi.md` |
-| Isolation Forest | tidak | 0,581 ± 0,010 | 0,650 ± 0,010 | 0,449 ± 0,008 | `reports/hasil_komparasi.md` |
+| **Isolation Forest**, konfigurasi akhir Sprint 2 (per keadaan, tegangan) | tidak | 0,931 ± 0,005 | 0,989 ± 0,000 | 0,944 ± 0,005 | `models/non-dl/catatan.md` |
+| Isolation Forest, Sprint 1 | tidak | 0,581 ± 0,010 | 0,650 ± 0,010 | 0,449 ± 0,008 | `reports/hasil_komparasi.md` |
 | CNN 1-D (Nayla) | ya | 0,992 ± 0,000 | 0,985 ± 0,003 | 0,912 ± 0,011 | `reports/hasil_komparasi.md` |
 | RNN GRU (Daffa) | ya | 0,950 ± 0,008 | 0,944 ± 0,006 | 0,850 ± 0,022 | `reports/hasil_komparasi.md` |
 | Transformer (Arielva) | ya | 0,958 ± 0,017 | 0,952 ± 0,004 | 0,840 ± 0,008 | `reports/hasil_komparasi.md` |
@@ -57,8 +58,8 @@ ditambahkan setelah #19–#21. Hasil uji: _diisi setelah evaluasi sekali_.
 **Analisis kesalahan per jalur** (AUROC per kondisi menurut keadaan kipas × lampu fisik; `reports/kesalahan.md`):
 - AE Sprint 1 gagal saat kipas menyala dan lampu mati (0,17): jendela pompa tersusun ulang lebih baik daripada normal.
   AE Sprint 2: 1,000 di keempat keadaan.
-- Isolation Forest gagal saat lampu mati (0,22 dan 0,17). Dugaan: pada keadaan itu "pompa nyala, lampu mati" punya
-  level tegangan mirip "normal, lampu nyala", dan fitur statistiknya tidak tahu keadaan lampu.
+- Isolation Forest Sprint 1 gagal saat lampu mati (0,22 dan 0,17): satu forest tidak tahu keadaan lampu, jadi
+  "pompa nyala, lampu mati" mirip "normal, lampu nyala". Sprint 2 (satu forest per keadaan): 1,000 di keempat keadaan.
 - CNN, RNN, Transformer: 1,000 di keempat keadaan; kesalahan mereka tersisa di level jendela (F1 0,84–0,91). Jendela
   mana yang salah belum dianalisis (backlog #19–#21).
 
@@ -69,6 +70,9 @@ ditambahkan setelah #19–#21. Hasil uji: _diisi setelah evaluasi sekali_.
   konteks, AUROC 0,658. Kapasitas model (laten 4/8/16) hampir tidak berpengaruh (0,986–0,992).
 - Skor yang dibakukan per keadaan menaikkan AUROC 0,967 → 0,992 dan memangkas alarm palsu validasi 30 → 4.
 - Hanya tegangan rel: AUROC 1,000, tetapi alarm palsunya 5× lebih banyak. Hanya arus kipas: 0,622.
+- Pola yang sama muncul di Isolation Forest (`models/non-dl/catatan.md`): memisahkan per keadaan kipas × lampu
+  menaikkan AUROC 0,678 → 0,931. Jadi keuntungan utama datang dari memakai keadaan yang diketahui pengendali, untuk
+  kedua jenis model yang hanya melihat data normal.
 
 **Interpretasi**: AE biasa bisa "menyalin" level tegangan dari masukan ke keluaran, sehingga perubahan level karena
 pompa tidak menambah galat rekonstruksi. Dengan level disembunyikan, model harus menebak level normal dari keadaan

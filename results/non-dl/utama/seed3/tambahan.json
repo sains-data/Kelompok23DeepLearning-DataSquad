@@ -1,0 +1,27 @@
+{
+  "jalur": "non-dl",
+  "model": "IsolationForest",
+  "seed": 3,
+  "nama": "utama",
+  "konfigurasi": {
+    "kanal": "bus",
+    "per_keadaan": true,
+    "n_estimators": 300
+  },
+  "n_fitur": 11,
+  "n_latih_normal": 899,
+  "ambang": 2.075066,
+  "ambang_dari": "persentil 95 skor normal latih",
+  "auroc_kondisi": 0.9333,
+  "auroc_jendela": 0.9891,
+  "f1_anomali": 0.949,
+  "alarm_palsu_val": 27,
+  "n_normal_val": 267,
+  "auroc_kondisi_per_keadaan": {
+    "kipas0_lampu0": 1.0,
+    "kipas0_lampu255": 1.0,
+    "kipas160_lampu0": 1.0,
+    "kipas160_lampu255": 1.0
+  },
+  "durasi_detik": 1.66
+}
