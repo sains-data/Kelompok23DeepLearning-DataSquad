@@ -26,6 +26,9 @@
   "konfigurasi": {
     "kanal": "both",
     "konteks": true,
+    "sembunyi_level": true,
+    "skor": "z-keadaan",
+    "laten": 8,
     "epoch": 40,
     "lr": 0.001,
     "weight_decay": 0.0001,
@@ -62,24 +65,28 @@
   },
   "n_latih_normal": 899,
   "n_val": 518,
-  "ambang": 0.5795285105705261,
-  "auroc_jendela": 0.6718,
-  "auroc_kondisi": 0.6417,
-  "f1_anomali": 0.4426,
-  "presisi": 0.7453,
-  "recall": 0.3147,
-  "tp": 79,
-  "fp": 27,
-  "fn": 172,
-  "tn": 240,
+  "ambang": 1.5314676628343882,
+  "auroc_jendela": 0.9981,
+  "auroc_kondisi": 0.9917,
+  "auroc_kondisi_per_skor": {
+    "mse": 0.9667,
+    "z-keadaan": 0.9917
+  },
+  "f1_anomali": 0.9718,
+  "presisi": 0.9837,
+  "recall": 0.9602,
+  "tp": 241,
+  "fp": 4,
+  "fn": 10,
+  "tn": 263,
   "auroc_kondisi_per_keadaan": {
-    "kipas0_lampu0": 0.1111,
+    "kipas0_lampu0": 1.0,
     "kipas0_lampu255": 1.0,
-    "kipas160_lampu0": 0.1667,
-    "kipas160_lampu255": 0.6667
+    "kipas160_lampu0": 1.0,
+    "kipas160_lampu255": 1.0
   },
   "n_parameter": 13370,
-  "latensi_ms": 0.289,
-  "loss_latih_akhir": 0.15937,
+  "latensi_ms": 0.346,
+  "loss_latih_akhir": 0.16089,
   "ukuran_onnx_kb": 54.7
 }
