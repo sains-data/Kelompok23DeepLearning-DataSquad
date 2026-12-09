@@ -70,12 +70,22 @@ def auroc(y, skor) -> float:
     return float((peringkat[y].sum() - n1 * (n1 + 1) / 2) / (n1 * n0))
 
 
-def latih_dan_prediksi(seed: int, final: bool):
+def latih_dan_prediksi(
+    seed: int,
+    final: bool,
+    kanal_nama: str = "both",
+    hidden_size: int = 64,
+    num_layers: int = 2,
+):
     torch.manual_seed(seed)
     np.random.seed(seed)
     torch.set_num_threads(2)
 
     Xtr, ytr, Xva, yva, Xte, _ = data.muat()
+    kanal = {"both": [0, 1], "bus": [0], "arus": [1]}[kanal_nama]
+    Xtr, Xva = Xtr[:, kanal], Xva[:, kanal]
+    if Xte is not None:
+        Xte = Xte[:, kanal]
 
     # Normalisasi menggunakan statistik data latih saja.
     rata = Xtr.mean(axis=(0, 2), keepdims=True)
@@ -96,7 +106,7 @@ def latih_dan_prediksi(seed: int, final: bool):
             tensor, kernel_size=4, stride=4
         )
 
-        # [N, 2, 100] menjadi [N, 100, 2].
+        # [N, C, 100] menjadi [N, 100, C].
         return tensor.transpose(1, 2).contiguous()
 
     x_train = siapkan_input(Xtr)
@@ -119,7 +129,11 @@ def latih_dan_prediksi(seed: int, final: bool):
         num_workers=0,
     )
 
-    model = ModelGRU()
+    model = ModelGRU(
+        input_size=len(kanal),
+        hidden_size=hidden_size,
+        num_layers=num_layers,
+    )
     optimizer = torch.optim.Adam(
         model.parameters(),
         lr=0.001,
@@ -190,9 +204,27 @@ def latih_dan_prediksi(seed: int, final: bool):
             x_test = siapkan_input(Xte)
             pred_test = model(x_test).argmax(dim=1).numpy()
 
+    j = data.jendela()
+    iv = data.bagian("val")
+    no_val = j["no"][iv]
+    u_no = np.unique(no_val)
+    auroc_kond = auroc(
+        np.array([y_val[no_val == k][0] for k in u_no]),
+        np.array([prob_val[no_val == k].max() for k in u_no]),
+    )
+    tp = int(((pred_val == 1) & (y_val == 1)).sum())
+    fp = int(((pred_val == 1) & (y_val == 0)).sum())
+    fn = int(((pred_val == 0) & (y_val == 1)).sum())
+    f1_anom = 0.0 if tp == 0 else 2 * tp / (2 * tp + fp + fn)
+
     tambahan = {
         "seed": seed,
+        "kanal": kanal_nama,
+        "hidden_size": hidden_size,
+        "num_layers": num_layers,
+        "auroc_kondisi": round(auroc_kond, 4),
         "auroc_jendela": round(auroc(y_val, prob_val), 4),
+        "f1_anomali": round(f1_anom, 4),
         "n_parameter": int(sum(p.numel() for p in model.parameters())),
     }
     return pred_val, pred_test, prob_val, tambahan
@@ -203,10 +235,19 @@ def main():
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--final", action="store_true")
     parser.add_argument("--perangkat", default="cpu laptop")
+    parser.add_argument("--kanal", choices=["both", "bus", "arus"], default="both")
+    parser.add_argument("--hidden-size", type=int, default=64)
+    parser.add_argument("--num-layers", type=int, default=2)
     args = parser.parse_args()
 
     mulai = time.time()
-    pred_val, pred_test, prob_val, tambahan = latih_dan_prediksi(args.seed, args.final)
+    pred_val, pred_test, prob_val, tambahan = latih_dan_prediksi(
+        args.seed,
+        args.final,
+        kanal_nama=args.kanal,
+        hidden_size=args.hidden_size,
+        num_layers=args.num_layers,
+    )
     durasi = time.time() - mulai
 
     out = AKAR / "results" / NIM
@@ -217,7 +258,13 @@ def main():
     (out / f"tambahan_seed{args.seed}.json").write_text(
         json.dumps(tambahan, indent=2) + "\n", encoding="utf-8"
     )
-    print(f"AUROC validasi (per jendela): {tambahan['auroc_jendela']}")
+    print(
+        f"[{args.kanal} h={args.hidden_size} l={args.num_layers} seed={args.seed}] "
+        f"AUROC kondisi: {tambahan['auroc_kondisi']} | "
+        f"AUROC jendela: {tambahan['auroc_jendela']} | "
+        f"F1 anomali: {tambahan['f1_anomali']} | "
+        f"Params: {tambahan['n_parameter']}"
+    )
 
     perintah = [
         sys.executable,
