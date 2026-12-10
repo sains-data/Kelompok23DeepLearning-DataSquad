@@ -191,6 +191,7 @@ def simulasi(seeds: list[int], hanya: list[str] | None) -> None:
         akar = Path(tmp)
         for bagian in ("src", "models"):
             shutil.copytree(AKAR / bagian, akar / bagian, ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copy(AKAR / "run_all.py", akar / "run_all.py")   # non-dl memakai fungsi AUROC dari sini
         (akar / "results").mkdir()
         (akar / "data" / "_simulasi").mkdir(parents=True)
         per_kondisi = int(os.environ.get("T23_SIMULASI_PER_KONDISI", "6"))
