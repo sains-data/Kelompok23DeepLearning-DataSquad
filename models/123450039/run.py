@@ -272,6 +272,14 @@ def latih_dan_prediksi(a) -> tuple[np.ndarray, np.ndarray | None, dict]:
         "latensi_ms": round(latensi_ms, 3),
         "loss_latih_akhir": round(riwayat[-1], 5),
         "_skor_val": skor_val.astype(np.float32),
+        # Untuk purwarupa (purwarupa/run.py): cara mengulang praproses dan skor di luar skrip ini
+        "praproses": {"kanal": kanal, "mu": [float(v) for v in mu], "sd": [float(v) for v in sd],
+                      "sembunyi_level": a.sembunyi_level, "konteks": a.konteks,
+                      "urutan_masukan": ("sinyal tanpa rerata per jendela, lalu kipas>0, lampu_fisik>0"
+                                         if a.sembunyi_level else "sinyal, lalu kipas>0, lampu_fisik>0"),
+                      "keadaan": "kode = 2*(kipas>0) + (lampu_fisik>0)",
+                      "skor": a.skor,
+                      "pembakuan_keadaan": {str(k): [m, sd_] for k, (m, sd_) in baku.items()}},
     }
 
     # ukuran ONNX (KB), bila paket onnx tersedia
