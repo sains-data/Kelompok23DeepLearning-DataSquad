@@ -4,3 +4,4 @@ torchvision>=0.17
 pandas>=2.0
 scikit-learn>=1.3   # Isolation Forest (models/non-dl)
 pytest>=8           # tests/
+onnxruntime>=1.17      # purwarupa (ONNX Runtime)

@@ -17,14 +17,9 @@ sys.path.insert(0, str(AKAR))
 from src.protokol import data
 
 MODEL = AKAR / "results" / "123450039" / "_model.onnx"
-TAMBAHAN = (
-    AKAR
-    / "results"
-    / "123450039"
-    / "utama"
-    / "seed1"
-    / "tambahan.json"
-)
+# tambahan.json di folder utama = run konfigurasi akhir yang sama dengan _model.onnx
+# (keduanya ditulis oleh: python models/123450039/run.py --seed 1)
+TAMBAHAN = AKAR / "results" / "123450039" / "tambahan.json"
 
 # =====================================================
 # 2. MEMERIKSA FILE MODEL DAN HASIL PELATIHAN
@@ -40,6 +35,12 @@ with open(TAMBAHAN, "r", encoding="utf-8") as f:
     informasi = json.load(f)
 
 AMBANG = float(informasi["ambang"])
+
+# Praproses AE Sprint 2 (dicatat oleh models/123450039/run.py)
+if "praproses" not in informasi:
+    raise RuntimeError("tambahan.json belum memuat 'praproses'; jalankan ulang models/123450039/run.py --seed 1")
+PRAPROSES = informasi["praproses"]
+BAKU = {int(k): v for k, v in PRAPROSES["pembakuan_keadaan"].items()}
 
 # =====================================================
 # 3. MEMUAT DATA DAN PEMBAGIAN DATA
@@ -64,10 +65,9 @@ idx_val = np.flatnonzero(
 # Menggunakan data normal dari bagian pelatihan
 idx_normal = idx_latih[j["y"][idx_latih] == 0]
 
-kanal = [0, 1]
-
-mu = j["X"][idx_normal][:, kanal].mean(axis=(0, 2))
-sd = j["X"][idx_normal][:, kanal].std(axis=(0, 2)) + 1e-6
+kanal = PRAPROSES["kanal"]
+mu = np.array(PRAPROSES["mu"])          # rerata/simpangan dari data normal latih (sama dengan saat melatih)
+sd = np.array(PRAPROSES["sd"])
 
 # Mengambil data validasi
 X = j["X"][idx_val]
@@ -89,8 +89,15 @@ l = np.broadcast_to(
     (len(idx_val), 1, 400)
 )
 
-# Menggabungkan sinyal dan konteks
+# Target rekonstruksi = sinyal lengkap. Masukan model (AE Sprint 2) = sinyal dikurangi rerata tiap
+# jendela (level disembunyikan) + konteks kipas dan lampu fisik.
+TARGET = Z.astype(np.float32)
+if PRAPROSES["sembunyi_level"]:
+    Z = Z - Z.mean(axis=2, keepdims=True)
 Z = np.concatenate([Z, k, l], axis=1).astype(np.float32)
+
+# Keadaan kipas x lampu untuk pembakuan skor: 2*(kipas>0) + (lampu_fisik>0)
+KEADAAN = (kipas > 0).astype(int) * 2 + (lampu > 0).astype(int)
 
 # =====================================================
 # 5. MEMILIH 5 CONTOH DATA VALIDASI
@@ -98,8 +105,9 @@ Z = np.concatenate([Z, k, l], axis=1).astype(np.float32)
 
 y_val = j["y"][idx_val]
 
-normal = np.flatnonzero(y_val == 0)[:3]
-anomali = np.flatnonzero(y_val == 1)[:2]
+# Contoh dari keadaan berbeda supaya pengaruh kipas/lampu terlihat
+normal = np.array([np.flatnonzero((y_val == 0) & (KEADAAN == k))[0] for k in (0, 1, 3)])
+anomali = np.array([np.flatnonzero((y_val == 1) & (KEADAAN == k))[0] for k in (0, 2)])
 
 if len(normal) < 3 or len(anomali) < 2:
     raise RuntimeError(
@@ -138,7 +146,7 @@ print(f"Jumlah contoh  : {len(pilihan)}")
 print("-" * 75)
 
 print(
-    f"{'Kondisi':<12}"
+    f"{'Kondisi':<9}{'Kipas':<7}{'Lampu':<7}"
     f"{'Label':<12}"
     f"{'Skor':<15}"
     f"{'Keputusan':<12}"
@@ -177,10 +185,10 @@ for posisi in pilihan:
     latensi = (selesai - mulai) / 50 * 1000
     latensi_semua.append(latensi)
 
-    # Menghitung skor galat rekonstruksi
-    skor = float(
-        np.mean((rekonstruksi - x[:, :2]) ** 2)
-    )
+    # Skor = log galat rekonstruksi terhadap sinyal LENGKAP, dibakukan per keadaan kipas x lampu
+    mse = float(np.mean((rekonstruksi - TARGET[posisi:posisi + 1]) ** 2))
+    m, s_k = BAKU[int(KEADAAN[posisi])]
+    skor = (np.log(mse + 1e-12) - m) / s_k if PRAPROSES["skor"] == "z-keadaan" else mse
 
     # Label sebenarnya
     label = (
@@ -199,7 +207,7 @@ for posisi in pilihan:
     nomor = int(j["no"][idx_val[posisi]])
 
     print(
-        f"{nomor:<12}"
+        f"{nomor:<9}{int(kipas[posisi]):<7}{'nyala' if lampu[posisi] else 'mati':<7}"
         f"{label:<12}"
         f"{skor:<15.6f}"
         f"{keputusan:<12}"
