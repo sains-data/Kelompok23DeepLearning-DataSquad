@@ -1,5 +1,10 @@
 {
   "seed": 1,
-  "auroc_jendela": 0.9498,
+  "kanal": "both",
+  "hidden_size": 64,
+  "num_layers": 2,
+  "auroc_kondisi": 0.9583,
+  "auroc_jendela": 0.9502,
+  "f1_anomali": 0.8454,
   "n_parameter": 40162
 }
