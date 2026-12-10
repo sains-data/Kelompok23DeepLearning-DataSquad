@@ -1,13 +1,13 @@
 {
   "metrik": {
-    "val_acc": 0.627413,
-    "val_macro_f1": 0.615548
+    "val_acc": 0.843629,
+    "val_macro_f1": 0.843624
   },
-  "seed": 2,
+  "seed": 3,
   "data_hash": "f232927dd68ea75affe1962704e487fd",
-  "perangkat": "cpu laptop",
+  "perangkat": "cpu linux 2 inti (run_all integrasi Sprint 2)",
   "model": "trf",
   "n_val": 518,
   "n_test": 0,
-  "durasi_detik": 35.1
+  "durasi_detik": 30.1
 }

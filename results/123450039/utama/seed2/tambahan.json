@@ -86,7 +86,7 @@
     "kipas160_lampu255": 1.0
   },
   "n_parameter": 13370,
-  "latensi_ms": 0.272,
+  "latensi_ms": 0.497,
   "loss_latih_akhir": 0.16414,
   "praproses": {
     "kanal": [

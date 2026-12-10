@@ -5,9 +5,9 @@
   },
   "seed": 1,
   "data_hash": "f232927dd68ea75affe1962704e487fd",
-  "perangkat": "cpu linux 2 inti (container cloud)",
+  "perangkat": "cpu linux 2 inti (run_all integrasi Sprint 2)",
   "model": "ae",
   "n_val": 518,
   "n_test": 0,
-  "durasi_detik": 61.5
+  "durasi_detik": 18.1
 }
