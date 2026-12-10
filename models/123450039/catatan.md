@@ -131,7 +131,7 @@ Yang ditunjukkan ablation:
   ablation, dan alarm palsu yang lebih sedikit penting untuk purwarupa. Arus kipas sendirian hampir tidak berguna.
 
 ### Ukuran dan kecepatan (konfigurasi akhir)
-13.370 parameter, ONNX 54,7 KB, latensi ±0,29 ms per jendela 2 s (CPU, batch 1); jauh di bawah 2 s, jadi bisa jalan
+13.370 parameter, ONNX 54,7 KB, latensi 0,144 ms per jendela 2 s di laptop meja (MacBook Air, CPU, batch 1; `results/123450039/latensi-laptop/`, seed 1, AUROC kondisi 0,992 sama dengan run Linux) dan ±0,29 ms di CPU Linux 2 inti; jauh di bawah 2 s, jadi bisa jalan
 waktu nyata di laptop meja.
 
 ### Batas berlakunya

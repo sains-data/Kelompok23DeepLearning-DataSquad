@@ -52,7 +52,7 @@ Validasi (ulangan 3, 6, 17; 48 kondisi), rata-rata ± simpangan 3 seed.
 | RNN GRU (Daffa) | ya | 0,950 ± 0,008 | 0,944 ± 0,006 | 0,850 ± 0,022 | `reports/hasil_komparasi.md` |
 | Transformer (Arielva) | ya | 0,958 ± 0,017 | 0,952 ± 0,004 | 0,840 ± 0,008 | `reports/hasil_komparasi.md` |
 
-AE konfigurasi akhir: 13.370 parameter, ONNX 54,7 KB, latensi ±0,29 ms per jendela (CPU). Ukuran dan latensi jalur lain
+AE konfigurasi akhir: 13.370 parameter, ONNX 54,7 KB, latensi 0,144 ms per jendela di laptop meja (MacBook Air, CPU). Ukuran dan latensi jalur lain
 ditambahkan setelah #19–#21. Hasil uji: _diisi setelah evaluasi sekali_.
 
 **Analisis kesalahan per jalur** (AUROC per kondisi menurut keadaan kipas × lampu fisik; `reports/kesalahan.md`):
