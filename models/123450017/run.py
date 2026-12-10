@@ -1,4 +1,3 @@
-
 """CNN 1D untuk klasifikasi anomali konsumsi daya Tim 23.
 
 Jalankan:
@@ -77,7 +76,11 @@ def auroc(y: np.ndarray, skor: np.ndarray) -> float:
 # ARSITEKTUR CNN 1D
 # ============================================================
 
-def buat_model():
+def buat_model(in_channels: int = 2, base_filter: int = 16):
+
+    f1 = base_filter
+    f2 = base_filter * 2
+    f3 = base_filter * 4
 
     class CNN1D(nn.Module):
 
@@ -87,20 +90,20 @@ def buat_model():
             self.features = nn.Sequential(
 
                 # Blok konvolusi pertama
-                nn.Conv1d(2, 16, kernel_size=7, padding=3),
-                nn.BatchNorm1d(16),
+                nn.Conv1d(in_channels, f1, kernel_size=7, padding=3),
+                nn.BatchNorm1d(f1),
                 nn.ReLU(),
                 nn.MaxPool1d(2),
 
                 # Blok konvolusi kedua
-                nn.Conv1d(16, 32, kernel_size=5, padding=2),
-                nn.BatchNorm1d(32),
+                nn.Conv1d(f1, f2, kernel_size=5, padding=2),
+                nn.BatchNorm1d(f2),
                 nn.ReLU(),
                 nn.MaxPool1d(2),
 
                 # Blok konvolusi ketiga
-                nn.Conv1d(32, 64, kernel_size=3, padding=1),
-                nn.BatchNorm1d(64),
+                nn.Conv1d(f2, f3, kernel_size=3, padding=1),
+                nn.BatchNorm1d(f3),
                 nn.ReLU(),
 
                 # Menghasilkan panjang fitur satu
@@ -110,7 +113,7 @@ def buat_model():
             self.classifier = nn.Sequential(
                 nn.Flatten(),
                 nn.Dropout(0.2),
-                nn.Linear(64, 2),
+                nn.Linear(f3, 2),
             )
 
         def forward(self, x):
@@ -149,14 +152,19 @@ def prediksi_probabilitas(model, X, device):
 # PELATIHAN DAN VALIDASI CNN
 # ============================================================
 
-def latih_dan_prediksi(seed: int):
+def latih_dan_prediksi(
+    seed: int,
+    nama_kanal: str = "both",
+    lr: float = 0.001,
+    base_filter: int = 16,
+):
 
     # Mengatur seed agar eksperimen dapat direproduksi.
     torch.manual_seed(seed)
     np.random.seed(seed)
 
     # --------------------------------------------------------
-    # 1. MEMUAT DATA
+    # 1. MEMUAT DATA & PEMILIHAN KANAL
     # --------------------------------------------------------
 
     Xtr, ytr, Xva, yva, _, _ = data.muat()
@@ -164,10 +172,14 @@ def latih_dan_prediksi(seed: int):
     Xtr = np.asarray(Xtr, dtype=np.float32)
     Xva = np.asarray(Xva, dtype=np.float32)
 
+    kanal = {"both": [0, 1], "bus": [0], "arus": [1]}[nama_kanal]
+    Xtr, Xva = Xtr[:, kanal], Xva[:, kanal]
+
     ytr = np.asarray(ytr, dtype=np.int64)
     yva = np.asarray(yva, dtype=np.int64)
 
     print("=== INFORMASI DATA ===")
+    print("Kanal  :", nama_kanal, kanal)
     print("X_train:", Xtr.shape)
     print("X_val  :", Xva.shape)
     print("y_train:", ytr.shape)
@@ -199,11 +211,14 @@ def latih_dan_prediksi(seed: int):
     # 3. INISIALISASI MODEL DAN OPTIMIZER
     # --------------------------------------------------------
 
-    model = buat_model().to(DEVICE)
+    model = buat_model(
+        in_channels=len(kanal),
+        base_filter=base_filter,
+    ).to(DEVICE)
 
     optimizer = torch.optim.Adam(
         model.parameters(),
-        lr=0.001,
+        lr=lr,
         weight_decay=0.0001,
     )
 
@@ -226,7 +241,10 @@ def latih_dan_prediksi(seed: int):
     # 4. PROSES TRAINING
     # --------------------------------------------------------
 
-    print("\n=== TRAINING CNN 1D ===")
+    print(
+        f"\n=== TRAINING CNN 1D "
+        f"(kanal={nama_kanal}, lr={lr}, filter={base_filter}) ==="
+    )
 
     for epoch in range(max_epoch):
 
@@ -359,9 +377,13 @@ def latih_dan_prediksi(seed: int):
 
         "arsitektur": "CNN 1D tiga blok konvolusi",
 
+        "kanal": nama_kanal,
+
+        "base_filter": base_filter,
+
         "optimizer": "Adam",
 
-        "learning_rate": 0.001,
+        "learning_rate": lr,
 
         "weight_decay": 0.0001,
 
@@ -409,6 +431,24 @@ def main():
     )
 
     ap.add_argument(
+        "--kanal",
+        choices=["both", "bus", "arus"],
+        default="both",
+    )
+
+    ap.add_argument(
+        "--lr",
+        type=float,
+        default=0.001,
+    )
+
+    ap.add_argument(
+        "--filter",
+        type=int,
+        default=16,
+    )
+
+    ap.add_argument(
         "--final",
         action="store_true",
         help="Evaluasi data uji pada sprint terakhir.",
@@ -423,8 +463,13 @@ def main():
 
     t0 = time.time()
 
-    # Sprint 1: hanya training dan validation.
-    pred_val, tambahan = latih_dan_prediksi(a.seed)
+    # Sprint 2: training dan validation (tanpa menyentuh data uji).
+    pred_val, tambahan = latih_dan_prediksi(
+        a.seed,
+        nama_kanal=a.kanal,
+        lr=a.lr,
+        base_filter=a.filter,
+    )
 
     durasi = time.time() - t0
 
@@ -499,6 +544,14 @@ def main():
     # --------------------------------------------------------
 
     print("\n=== HASIL VALIDASI CNN ===")
+
+    print(
+        f"Kanal        : {a.kanal}"
+    )
+
+    print(
+        f"LR / Filter  : {a.lr} / {a.filter}"
+    )
 
     print(
         f"AUROC        : {tambahan['auroc_val']:.4f}"
