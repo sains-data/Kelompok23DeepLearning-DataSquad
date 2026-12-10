@@ -33,7 +33,7 @@ JALUR = "trf"
 # 1. TRANSFORMER ENCODER
 # =========================================================
 
-def buat_model(dropout=0.15):
+def buat_model(c, dropout=0.15):
     import torch
     import torch.nn as nn
 
@@ -44,7 +44,7 @@ def buat_model(dropout=0.15):
 
             # 400 sampel dibagi menjadi 20 patch.
             # Setiap patch berisi 20 sampel x 2 kanal = 40 fitur.
-            self.embedding = nn.Linear(40, 64)
+            self.embedding = nn.Linear(20 * c, 64)
 
             # Positional embedding untuk 20 patch.
             self.pos_embedding = nn.Parameter(
@@ -61,9 +61,11 @@ def buat_model(dropout=0.15):
                 activation="gelu"
             )
 
+            # enable_nested_tensor=False: tidak dipakai bersama norm_first=True (menghilangkan UserWarning)
             self.encoder = nn.TransformerEncoder(
                 encoder_layer,
-                num_layers=2
+                num_layers=2,
+                enable_nested_tensor=False
             )
 
             self.norm = nn.LayerNorm(64)
@@ -72,17 +74,18 @@ def buat_model(dropout=0.15):
 
         def forward(self, x):
 
-            # Input: [batch, 2, 400]
+
+            # Input: [batch, c, 400]
             batch = x.shape[0]
 
-            # [batch, 2, 20, 20]
-            x = x.reshape(batch, 2, 20, 20)
+            # [batch, c, 20, 20]
+            x = x.reshape(batch, c, 20, 20)
 
-            # [batch, 20, 2, 20]
+            # [batch, 20, c, 20]
             x = x.permute(0, 2, 1, 3)
 
-            # [batch, 20, 40]
-            x = x.reshape(batch, 20, 40)
+            # [batch, 20, 20*c]
+            x = x.reshape(batch, 20, 20 * c)
 
             # Patch embedding + positional embedding
             x = self.embedding(x)
@@ -153,7 +156,7 @@ def normalisasi(X, mean, std):
 # 4. TRAINING DAN PREDIKSI
 # =========================================================
 
-def latih_dan_prediksi(seed, final, epoch=100, batch=64):
+def latih_dan_prediksi(seed, final, epoch=100, batch=64, kanal="both", lr=3e-4):
 
     import torch
     import torch.nn.functional as F
@@ -170,6 +173,23 @@ def latih_dan_prediksi(seed, final, epoch=100, batch=64):
     Xtr = np.asarray(Xtr, dtype=np.float32)
     Xva = np.asarray(Xva, dtype=np.float32)
 
+    kanal_terpilih = {
+    "both": [0, 1],
+    "bus": [0],
+    "arus": [1]}[kanal]
+
+    # Mengambil kanal yang dipilih.
+    Xtr = Xtr[:, kanal_terpilih]
+    Xva = Xva[:, kanal_terpilih]
+
+    # Memilih kanal data uji jika tersedia.
+    if Xte is not None:
+        Xte = np.asarray(Xte, dtype=np.float32)
+        Xte = Xte[:, kanal_terpilih]
+
+    # Jumlah kanal yang digunakan.
+    c = len(kanal_terpilih)
+
     ytr = np.asarray(ytr, dtype=np.int64).reshape(-1)
     yva = np.asarray(yva, dtype=np.int64).reshape(-1)
 
@@ -179,11 +199,11 @@ def latih_dan_prediksi(seed, final, epoch=100, batch=64):
     print("X validasi:", Xva.shape)
     print("y validasi:", yva.shape)
 
-    if Xtr.ndim != 3 or Xtr.shape[1:] != (2, 400):
-        raise ValueError("Bentuk data training harus [N, 2, 400].")
+    if Xtr.ndim != 3 or Xtr.shape[1:] != (c, 400):
+        raise ValueError("Bentuk data training tidak sesuai.")
 
-    if Xva.ndim != 3 or Xva.shape[1:] != (2, 400):
-        raise ValueError("Bentuk data validasi harus [N, 2, 400].")
+    if Xva.ndim != 3 or Xva.shape[1:] != (c, 400):
+        raise ValueError("Bentuk data validasi tidak sesuai.")
 
     if len(ytr) != len(Xtr) or len(yva) != len(Xva):
         raise ValueError("Jumlah data dan label tidak sama.")
@@ -224,12 +244,11 @@ def latih_dan_prediksi(seed, final, epoch=100, batch=64):
     class_weight = torch.tensor(bobot, dtype=torch.float32)
 
     # Model.
-    model = buat_model(dropout=0.15)
+    model = buat_model(c, dropout=0.15)
 
-    # Optimizer AdamW.
     optimizer = torch.optim.AdamW(
         model.parameters(),
-        lr=3e-4,
+        lr=lr,
         weight_decay=1e-4
     )
 
@@ -409,17 +428,24 @@ def main():
     parser.add_argument("--perangkat", default="cpu laptop")
     parser.add_argument("--epoch", type=int, default=100)
     parser.add_argument("--batch", type=int, default=64)
+    parser.add_argument("--kanal", choices=["both", "bus", "arus"], default="both")
+    parser.add_argument(
+    "--lr",
+    type=float,
+    choices=[3e-4, 1e-3],
+    default=1e-3)  # konfigurasi akhir Sprint 2 (catatan.md bagian 7 dan 9); dipakai run_all.py
 
     args = parser.parse_args()
 
     mulai = time.time()
 
     pred_val, pred_test, prob_val, tambahan = latih_dan_prediksi(
-        args.seed,
-        args.final,
-        args.epoch,
-        args.batch
-    )
+    seed=args.seed,
+    final=args.final,
+    epoch=args.epoch,
+    batch=args.batch,
+    kanal=args.kanal,
+    lr=args.lr)
 
     durasi = time.time() - mulai
 

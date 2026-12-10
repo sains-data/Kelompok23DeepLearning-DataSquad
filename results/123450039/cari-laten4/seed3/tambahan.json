@@ -1,0 +1,92 @@
+{
+  "seed": 3,
+  "sumber_data": "sesi-20261113-124856",
+  "bentuk": {
+    "jendela_mentah": [
+      3443,
+      2,
+      400
+    ],
+    "masukan_model": [
+      8,
+      4,
+      400
+    ],
+    "keluaran_model": [
+      8,
+      2,
+      400
+    ],
+    "target_rekonstruksi": [
+      8,
+      2,
+      400
+    ]
+  },
+  "konfigurasi": {
+    "kanal": "both",
+    "konteks": true,
+    "sembunyi_level": true,
+    "skor": "z-keadaan",
+    "laten": 4,
+    "epoch": 40,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "dropout": 0.1,
+    "batch": 64
+  },
+  "ulangan": {
+    "latih": [
+      4,
+      5,
+      8,
+      9,
+      11,
+      12,
+      13,
+      16,
+      18,
+      20
+    ],
+    "val": [
+      3,
+      6,
+      17
+    ],
+    "uji": [
+      1,
+      2,
+      7,
+      10,
+      14,
+      15,
+      19
+    ]
+  },
+  "n_latih_normal": 899,
+  "n_val": 518,
+  "ambang": 1.5061889732629166,
+  "auroc_jendela": 0.9823,
+  "auroc_kondisi": 0.9833,
+  "auroc_kondisi_per_skor": {
+    "mse": 0.9667,
+    "z-keadaan": 0.9833
+  },
+  "f1_anomali": 0.9002,
+  "presisi": 0.9636,
+  "recall": 0.8446,
+  "tp": 212,
+  "fp": 8,
+  "fn": 39,
+  "tn": 259,
+  "auroc_kondisi_per_keadaan": {
+    "kipas0_lampu0": 1.0,
+    "kipas0_lampu255": 1.0,
+    "kipas160_lampu0": 1.0,
+    "kipas160_lampu255": 1.0
+  },
+  "n_parameter": 12470,
+  "latensi_ms": 0.288,
+  "loss_latih_akhir": 0.16227,
+  "ukuran_onnx_kb": 51.2
+}

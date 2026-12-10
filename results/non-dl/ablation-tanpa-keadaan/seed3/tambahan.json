@@ -1,0 +1,27 @@
+{
+  "jalur": "non-dl",
+  "model": "IsolationForest",
+  "seed": 3,
+  "nama": "ablation-tanpa-keadaan",
+  "konfigurasi": {
+    "kanal": "bus",
+    "per_keadaan": false,
+    "n_estimators": 300
+  },
+  "n_fitur": 11,
+  "n_latih_normal": 899,
+  "ambang": 1.773235,
+  "ambang_dari": "persentil 95 skor normal latih",
+  "auroc_kondisi": 0.675,
+  "auroc_jendela": 0.7519,
+  "f1_anomali": 0.615,
+  "alarm_palsu_val": 44,
+  "n_normal_val": 267,
+  "auroc_kondisi_per_keadaan": {
+    "kipas0_lampu0": 0.4444,
+    "kipas0_lampu255": 1.0,
+    "kipas160_lampu0": 0.3333,
+    "kipas160_lampu255": 1.0
+  },
+  "durasi_detik": 0.79
+}

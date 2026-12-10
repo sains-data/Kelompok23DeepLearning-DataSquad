@@ -1,13 +1,13 @@
 {
   "metrik": {
-    "val_acc": 0.61583,
-    "val_macro_f1": 0.574749
+    "val_acc": 0.972973,
+    "val_macro_f1": 0.972924
   },
   "seed": 1,
   "data_hash": "f232927dd68ea75affe1962704e487fd",
-  "perangkat": "cpu linux 2 inti (reproduksi run_all, klon bersih)",
+  "perangkat": "cpu linux 2 inti (run_all integrasi Sprint 2)",
   "model": "ae",
   "n_val": 518,
   "n_test": 0,
-  "durasi_detik": 12.8
+  "durasi_detik": 18.1
 }

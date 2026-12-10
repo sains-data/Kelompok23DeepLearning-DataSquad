@@ -171,7 +171,7 @@ def rakit(per_seed: dict[str, list[dict]], akar: Path = AKAR) -> None:
         "(sesuai tujuan kasus); CNN/RNN/Transformer dilatih terawasi sebagai pembanding, jadi angkanya lebih tinggi "
         "karena sudah melihat contoh anomali yang sama.",
         "- val_acc / val_macro_f1 dari penilai starter (`metrics.json`) memakai prediksi 0/1 pada ambang tiap jalur.",
-        "- Bila lebih dari satu seed: rata-rata ± simpangan baku. Seed 1 saja cukup untuk DoD Sprint 1.", "",
+        "- Bila lebih dari satu seed: rata-rata ± simpangan baku (konfigurasi akhir Sprint 2: seed 1, 2, 3).", "",
     ]
     (akar / "reports" / "hasil_komparasi.md").write_text("\n".join(teks), encoding="utf-8")
     (akar / "reports" / "kesalahan.md").write_text("\n".join([
@@ -191,6 +191,7 @@ def simulasi(seeds: list[int], hanya: list[str] | None) -> None:
         akar = Path(tmp)
         for bagian in ("src", "models"):
             shutil.copytree(AKAR / bagian, akar / bagian, ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copy(AKAR / "run_all.py", akar / "run_all.py")   # non-dl memakai fungsi AUROC dari sini
         (akar / "results").mkdir()
         (akar / "data" / "_simulasi").mkdir(parents=True)
         per_kondisi = int(os.environ.get("T23_SIMULASI_PER_KONDISI", "6"))

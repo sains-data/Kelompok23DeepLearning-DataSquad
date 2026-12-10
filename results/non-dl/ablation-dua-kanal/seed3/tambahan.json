@@ -1,0 +1,27 @@
+{
+  "jalur": "non-dl",
+  "model": "IsolationForest",
+  "seed": 3,
+  "nama": "ablation-dua-kanal",
+  "konfigurasi": {
+    "kanal": "both",
+    "per_keadaan": true,
+    "n_estimators": 300
+  },
+  "n_fitur": 23,
+  "n_latih_normal": 899,
+  "ambang": 1.865281,
+  "ambang_dari": "persentil 95 skor normal latih",
+  "auroc_kondisi": 0.8583,
+  "auroc_jendela": 0.9247,
+  "f1_anomali": 0.8571,
+  "alarm_palsu_val": 53,
+  "n_normal_val": 267,
+  "auroc_kondisi_per_keadaan": {
+    "kipas0_lampu0": 1.0,
+    "kipas0_lampu255": 0.8889,
+    "kipas160_lampu0": 1.0,
+    "kipas160_lampu255": 1.0
+  },
+  "durasi_detik": 2.18
+}

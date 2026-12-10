@@ -16,7 +16,39 @@ python -m src.protokol.mutu            # reports/mutu-data.md: bukti mutu data, 
 python -m pytest -q                    # tes protokol (pemisahan tidak bocor, data_hash, mode simulasi)
 python run_all.py --simulasi --seeds 1 # kerangka semua jalur pada data simulasi -> reports/simulasi-run-all.md
 python run_all.py --seeds 1 2 3        # semua jalur pada data meja -> reports/hasil_komparasi.md, reports/kesalahan.md
+python purwarupa/run.py                # purwarupa B-min: AE dalam ONNX, 5 contoh validasi (perlu run AE di atas)
 ```
+
+Waktu total `run_all.py --seeds 1 2 3` sekitar 15 menit di CPU 2 inti. Data uji hanya dievaluasi sekali di akhir
+oleh Penjaga Data (`python run_all.py --final`).
+
+## Hasil Sprint 2 (validasi, 3 seed)
+
+| Jalur | Melihat anomali saat latih? | AUROC per kondisi | F1 anomali | Catatan |
+|---|---|---|---|---|
+| **AE** (jalur utama) | tidak | **0,992 ± 0,000** | **0,957** | `models/123450039/catatan.md` |
+| Isolation Forest | tidak | 0,931 ± 0,005 | 0,944 | `models/non-dl/catatan.md` |
+| CNN 1-D | ya | 0,992 ± 0,000 | 0,913 | `models/123450017/catatan.md` |
+| Transformer | ya | 0,961 ± 0,010 | 0,855 | `models/123450105/catatan.md` |
+| RNN (GRU) | ya | 0,950 ± 0,014 | 0,827 | `models/123450025/catatan.md` |
+
+Temuan utama: AE baru berhasil setelah level tegangan disembunyikan dari masukannya, sehingga model harus menebak level
+dari keadaan kipas/lampu dan turunnya tegangan karena pompa menjadi galat. Rincian dan analisis: `reports/tim.md`.
+
+## Peta backlog Sprint 2 → bukti di repo
+
+| Tugas | Bukti |
+|---|---|
+| #19 CNN | `models/123450017/catatan.md` (penyetelan lr/filter, ablation kanal, 3 seed) |
+| #20 RNN | `models/123450025/catatan.md` (penyetelan hidden/lapis, ablation kanal, 3 seed) |
+| #21 Transformer | `models/123450105/catatan.md` (penyetelan lr, ablation kanal, 3 seed) |
+| #22 AE | `models/123450039/catatan.md`, `results/123450039/ringkasan.md` (pencarian laten, 5 ablation, 3 seed) |
+| #23 Isolation Forest | `models/non-dl/catatan.md` (forest per keadaan, 3 ablation, 3 seed) |
+| #24 Protokol beku | `src/protokol/PROTOKOL.md`, `python -m pytest -q`, `data_hash` f232927d… |
+| #25 run_all 3 seed | `reports/hasil_komparasi.md`, `reports/kesalahan.md` |
+| #26 Purwarupa B-min | `purwarupa/README.md`, `purwarupa/run.py` |
+| #27 Portofolio | README ini (cara menjalankan ulang dari klon bersih) |
+| #28 Laporan tim | `reports/tim.md`, `AI_LOG.md` |
 
 ## Peta backlog Sprint 1 → bukti di repo
 
