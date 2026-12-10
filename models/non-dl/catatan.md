@@ -159,3 +159,29 @@ Pada evaluasi final menggunakan data test, model memperoleh AUROC sebesar 0.7518
 Hasil tersebut digunakan sebagai baseline pembanding bagi model Deep Learning, khususnya Transformer Encoder, dengan menggunakan pembagian data uji yang sama.
 
 Seluruh hasil evaluasi final tersimpan pada `results/baseline/metrics.json`.
+## Sprint 2: ablation dan tiga seed (tugas #23)
+
+Dikerjakan Feby (123450039) karena tugas #23 belum ada penanggung jawab. Validasi (ulangan 3, 6, 17), 3 seed,
+data Sprint 1 apa adanya, data uji belum disentuh. Angka mentah: `results/non-dl/<konfigurasi>/seed*/tambahan.json`.
+
+**Perbaikan dari saran pembimbing (fitur level `bus_mV`)**: di Sprint 1 satu forest melihat semua keadaan kipas ×
+lampu sekaligus, jadi "pompa nyala, lampu mati" punya level tegangan mirip "normal, lampu nyala" dan lolos (AUROC per
+keadaan 0,17–0,22). Sprint 2 melatih **satu forest per keadaan** (keadaan diketahui pengendali, sama dengan konteks AE),
+hanya pada jendela normal latih keadaan itu, lalu skornya dibakukan per keadaan dan diberi satu ambang p95.
+
+| Konfigurasi | AUROC kondisi | AUROC jendela | F1 anomali | alarm palsu (val, dari 267) |
+|---|---|---|---|---|
+| **Akhir**: per keadaan, fitur tegangan rel saja (11 fitur) | **0,931 ± 0,005** | 0,989 ± 0,000 | **0,944 ± 0,005** | 30,0 |
+| A1 per keadaan, fitur 2 kanal (23 fitur) | 0,856 ± 0,013 | 0,934 ± 0,008 | 0,880 ± 0,021 | 51,7 |
+| A2 satu forest untuk semua keadaan (tegangan saja) | 0,678 ± 0,029 | 0,745 ± 0,018 | 0,623 ± 0,010 | 41,3 |
+| A3 per keadaan, fitur arus kipas saja | 0,525 ± 0,008 | 0,613 ± 0,001 | 0,532 ± 0,002 | 51,0 |
+| Sprint 1: satu forest, 2 kanal | 0,581 ± 0,010 | 0,650 ± 0,010 | 0,449 ± 0,008 | — |
+
+- **Pemisahan per keadaan** adalah perbaikan terbesar (A2 → akhir: 0,678 → 0,931). Per keadaan, konfigurasi akhir
+  1,000 di keempat keadaan; sisa kesalahan datang dari skor antar-keadaan yang belum sebanding sempurna.
+- **Fitur arus kipas merugikan Isolation Forest** (A1): fitur yang tidak membawa informasi pompa ikut dipakai untuk
+  mengisolasi titik, sehingga menambah derau. Konfigurasi akhir dipilih dari tabel ini (validasi), jadi angkanya sedikit
+  optimistis; angka yang tidak bias adalah evaluasi uji sekali.
+- **Banding adil dengan AE** (data, ambang p95 normal latih, dan konteks keadaan yang sama): AE 0,992 vs Isolation
+  Forest 0,931 AUROC kondisi; F1 0,957 vs 0,944; alarm palsu 4 vs 30. AE lebih baik terutama di alarm palsu, Isolation
+  Forest jauh lebih ringan (tanpa pelatihan berulang, < 2 s per run).

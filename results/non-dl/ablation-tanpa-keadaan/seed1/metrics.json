@@ -1,0 +1,13 @@
+{
+  "metrik": {
+    "val_acc": 0.696911,
+    "val_macro_f1": 0.687692
+  },
+  "seed": 1,
+  "data_hash": "f232927dd68ea75affe1962704e487fd",
+  "perangkat": "cpu linux 2 inti (container cloud)",
+  "model": "non-dl-iforest",
+  "n_val": 518,
+  "n_test": 0,
+  "durasi_detik": 0.8
+}

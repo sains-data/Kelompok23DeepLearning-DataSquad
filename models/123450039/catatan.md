@@ -1,5 +1,8 @@
 # Catatan model 123450039 — Feby Angelina, jalur Autoencoder (ae, jalur utama)
 
+> **Sprint 2 (8 Des): konfigurasi akhir berubah.** Lihat bagian "Sprint 2" di akhir berkas. Bagian di bawahnya
+> adalah catatan Sprint 1 (hasilnya kini di `results/123450039/sprint1/`).
+
 Hasil di bawah adalah data **validasi** (ulangan 3, 6, 17; 518 jendela). Data uji (ulangan 1, 2, 7, 10, 14, 15, 19)
 belum disentuh dan baru dievaluasi sekali di sprint terakhir. Angka mentah: `results/123450039/*/seed*/`,
 ringkasan: `results/123450039/ringkasan.md` (`python models/123450039/ringkas.py`).
@@ -74,3 +77,69 @@ Seed sama, platform berbeda (urutan operasi floating point CPU/BLAS), jadi bobot
 Linux memberi angka identik, jadi tiap platform deterministik. Selisih rata-rata 0,02 jauh di dalam sebaran antar-seed
 (sb 0,04–0,08); seed 1 di Linux gagal di keadaan kipas & lampu mati (0,11), sisanya sama polanya. Pelajaran untuk Sprint 2:
 laporkan perangkat bersama angka, dan pakai lebih dari 3 seed bila sebarannya sebesar ini.
+
+## Sprint 2: penyempurnaan, ablation, tiga seed (tugas #22)
+
+Semua angka validasi (ulangan 3, 6, 17; 48 kondisi, 518 jendela), 3 seed, CPU Linux 2 inti. Data uji belum disentuh.
+Ringkasan lengkap: `results/123450039/ringkasan.md`.
+
+### Diagnosis Sprint 1
+AE Sprint 1 gagal di keadaan tertentu (AUROC per keadaan 0,11–0,22) dengan sebaran antar-seed besar. Di dalam satu
+keadaan kipas × lampu, jendela pompa menyala justru tersusun ulang **lebih baik** daripada jendela normal. Penyebabnya:
+model melihat level tegangan di masukan dan cukup menyalinnya ke keluaran, sehingga turunnya tegangan 106–168 mV karena
+pompa tidak menambah galat. Membakukan skor per keadaan saja tidak menolong (seed 1: 0,558 vs 0,642), karena
+pembakuan tidak mengubah urutan skor di dalam satu keadaan.
+
+### Perubahan
+1. **Level disembunyikan dari masukan.** Masukan = bentuk gelombang tiap kanal dikurangi reratanya sendiri + keadaan
+   kipas/lampu fisik; target rekonstruksi = sinyal lengkap. Model harus menebak level dari keadaan kipas/lampu, jadi
+   tegangan yang turun karena pompa menjadi galat. Ini AE bersyarat dengan masukan yang sebagian ditutup (mirip
+   denoising/masked AE). Keadaan pompa tetap tidak pernah masuk; latih tetap hanya pada jendela normal.
+2. **Skor z-keadaan.** log-MSE dibakukan dengan rerata/simpangan skor normal latih di keadaan yang sama, supaya skor
+   antar-keadaan sebanding dan satu ambang (persentil 95 normal latih) berlaku untuk semua keadaan.
+
+### Pencarian hyperparameter (laten = kanal bottleneck; lr 1e-3, 40 epoch, dropout 0,1 tetap)
+| laten | parameter | AUROC kondisi (z-keadaan) | AUROC kondisi (MSE) | F1 anomali |
+|---|---|---|---|---|
+| 4 | 12.470 | 0,986 ± 0,005 | 0,953 ± 0,017 | 0,934 ± 0,029 |
+| **8** | 13.370 | **0,992 ± 0,000** | 0,967 ± 0,000 | **0,957 ± 0,013** |
+| 16 | 15.170 | 0,986 ± 0,017 | 0,972 ± 0,024 | 0,937 ± 0,046 |
+
+Dipilih laten 8: AUROC tertinggi dan paling stabil antar-seed. Catatan jujur: pemilihan memakai validasi dan seed yang
+sama dengan yang dilaporkan, jadi angka validasi sedikit optimistis; angka yang tidak bias adalah evaluasi uji sekali.
+
+### Konfigurasi akhir dan ablation (3 seed)
+| Konfigurasi | AUROC kondisi | AUROC jendela | F1 anomali | presisi | recall | alarm palsu (val) |
+|---|---|---|---|---|---|---|
+| **Akhir**: level disembunyikan + konteks + z-keadaan, 2 kanal | **0,992 ± 0,000** | 0,994 ± 0,004 | **0,957 ± 0,013** | 0,982 | 0,934 | 4,3 |
+| A1 skor MSE mentah | 0,967 ± 0,000 | 0,948 ± 0,008 | 0,800 ± 0,034 | 0,863 | 0,746 | 29,7 |
+| A2 level ikut masuk (masukan Sprint 1) | 0,700 ± 0,123 | 0,751 ± 0,125 | 0,621 ± 0,142 | 0,940 | 0,477 | 8,0 |
+| A3 tanpa konteks kipas/lampu | 0,658 ± 0,060 | 0,637 ± 0,065 | 0,679 ± 0,025 | 0,961 | 0,526 | 5,3 |
+| A4 hanya tegangan rel (`bus_mV`) | 1,000 ± 0,000 | 1,000 ± 0,000 | 0,959 ± 0,011 | 0,921 | 1,000 | 21,7 |
+| A5 hanya arus kipas (`arus_mA`) | 0,622 ± 0,130 | 0,548 ± 0,102 | 0,249 ± 0,177 | 0,696 | 0,163 | 15,7 |
+
+Per keadaan kipas × lampu, konfigurasi akhir 1,000 di keempat keadaan (Sprint 1: 0,17–1,0).
+
+Yang ditunjukkan ablation:
+- **A2 dan A3 membuktikan mekanismenya.** Begitu level terlihat lagi (A2) atau model tidak tahu keadaan kipas/lampu
+  sehingga tidak bisa menebak level (A3), AUROC jatuh ke 0,66–0,70. Peningkatan datang dari "tebak level dari konteks",
+  bukan dari kapasitas model.
+- **A1**: skor z-keadaan menaikkan AUROC 0,967 → 0,992 dan memangkas alarm palsu 30 → 4 per 267 jendela normal, karena
+  galat normal tiap keadaan berbeda besarnya dan satu ambang MSE mentah tidak cocok untuk semuanya.
+- **A4/A5**: informasi pompa hampir seluruhnya ada di tegangan rel. Tegangan saja memberi AUROC 1,000, tetapi alarm
+  palsunya 5× lebih banyak (presisi 0,921 vs 0,982). Konfigurasi akhir tetap 2 kanal karena sudah dipilih sebelum
+  ablation, dan alarm palsu yang lebih sedikit penting untuk purwarupa. Arus kipas sendirian hampir tidak berguna.
+
+### Ukuran dan kecepatan (konfigurasi akhir)
+13.370 parameter, ONNX 54,7 KB, latensi 0,144 ms per jendela 2 s di laptop meja (MacBook Air, CPU, batch 1; `results/123450039/latensi-laptop/`, seed 1, AUROC kondisi 0,992 sama dengan run Linux) dan ±0,29 ms di CPU Linux 2 inti; jauh di bawah 2 s, jadi bisa jalan
+waktu nyata di laptop meja.
+
+### Batas berlakunya
+- Validasi hanya 3 ulangan (48 kondisi): selisih 0,992 vs 1,000 = satu pasangan kondisi.
+- Model mengandalkan level tegangan yang dapat ditebak dari keadaan kipas/lampu. Bila catu daya berubah (adaptor lain,
+  hari lain, suhu), level normal bergeser dan alarm palsu bisa naik; perlu dicek pada data uji dan uji purwarupa 8 Des.
+- Konteks lampu memakai keadaan FISIK (perintah tercatat terbalik); di purwarupa pengendali harus memakai keadaan
+  yang benar.
+
+Reproduksi: `python models/123450039/run.py --seed 1` (dan seed 2, 3); ablation lihat docstring `run.py`;
+ringkasan `python models/123450039/ringkas.py`.

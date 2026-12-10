@@ -61,9 +61,11 @@ def buat_model(dropout=0.15):
                 activation="gelu"
             )
 
+            # enable_nested_tensor=False: tidak dipakai bersama norm_first=True (menghilangkan UserWarning)
             self.encoder = nn.TransformerEncoder(
                 encoder_layer,
-                num_layers=2
+                num_layers=2,
+                enable_nested_tensor=False
             )
 
             self.norm = nn.LayerNorm(64)
