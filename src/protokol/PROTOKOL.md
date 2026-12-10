@@ -30,3 +30,4 @@ Diusulkan lewat pull request (menggantikan protokol data simulasi); perlu review
 | AUROC yang dibandingkan | Dihitung seragam oleh `run_all.py` dari skor anomali per jendela validasi tiap jalur (`skor_val.npy` / `prob_val.npy` / kolom kelas 1 `pred_val.npy`) |
 | Ambang pembanding non-DL | Persentil 95 skor normal latih, sama dengan AE (tanpa label validasi) |
 | Tes | `python -m pytest -q`: ulangan tidak bocor, bentuk data, kondisi dikeluarkan, `data_hash`, mode simulasi |
+|Dibekukan untuk Sprint 2 (10 Desember 2026);|data uji belum dievaluasi.|
