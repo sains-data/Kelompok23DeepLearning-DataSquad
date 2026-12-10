@@ -433,7 +433,7 @@ def main():
     "--lr",
     type=float,
     choices=[3e-4, 1e-3],
-    default=3e-4)
+    default=1e-3)  # konfigurasi akhir Sprint 2 (catatan.md bagian 7 dan 9); dipakai run_all.py
 
     args = parser.parse_args()
 
